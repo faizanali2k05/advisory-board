@@ -1,0 +1,45 @@
+appId: com.faizanali.billsmith
+productName: BillSmith
+directories:
+  buildResources: build
+
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintrc.cjs,.eslintignore,.prettierrc,.prettierignore}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{README.md,components.json}'
+
+# better-sqlite3 v13 is a Node-API addon: one prebuilt binary per platform/arch,
+# ABI-stable across every Node and Electron version. Rebuilding it would require a
+# full C++ toolchain and gain nothing, so skip it.
+# Flip this to true (and install VS Build Tools on Windows) only if you add a
+# native dependency that is NOT Node-API based.
+npmRebuild: false
+
+# Native modules cannot be dlopen()'d from inside an asar archive.
+# electron-builder unpacks *.node by default, but being explicit costs nothing
+# and this is the #1 "works in dev, breaks when packaged" bug.
+asarUnpack:
+  - '**/*.{node,dll}'
+
+win:
+  target:
+    - nsis
+  artifactName: ${productName}-${version}-setup.${ext}
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.business
+
+linux:
+  target:
+    - AppImage
+  category: Office

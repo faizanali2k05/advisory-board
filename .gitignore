@@ -1,0 +1,18 @@
+node_modules/
+out/
+dist/
+release/
+
+# electron-vite / vite caches
+.vite/
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.idea/

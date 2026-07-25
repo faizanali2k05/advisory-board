@@ -1,0 +1,362 @@
+/* ==========================================================================
+   The entire A4 invoice layout. Deliberately plain CSS — no Tailwind, no
+   @apply — so this file is completely self-contained and you can restyle the
+   document without touching (or understanding) the rest of the app.
+
+   Two consumers, one stylesheet:
+     - Ctrl+P / the Print button       -> webContents.print()
+     - the Export PDF button           -> webContents.printToPDF()
+   Both honour @media print, which is why the on-screen preview, the printed
+   page and the exported PDF cannot drift apart.
+   ========================================================================== */
+
+:root {
+  --doc-page-width: 210mm;
+  --doc-page-height: 297mm;
+  --doc-padding: 14mm;
+
+  --doc-ink: #111827;
+  --doc-muted: #6b7280;
+  --doc-rule: #e5e7eb;
+  --doc-accent: #111827;
+  --doc-zebra: #f9fafb;
+}
+
+/* --------------------------------------------------------------------------
+   The sheet
+   -------------------------------------------------------------------------- */
+
+.invoice-sheet {
+  box-sizing: border-box;
+  width: var(--doc-page-width);
+  min-height: var(--doc-page-height);
+  padding: var(--doc-padding);
+  margin: 0 auto;
+  background: #fff;
+  color: var(--doc-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  /* Screen affordance only; removed when printing. */
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 8px 24px rgb(0 0 0 / 8%);
+  border-radius: 2px;
+  user-select: text;
+}
+
+/* --------------------------------------------------------------------------
+   Header: logo + business on the left, INVOICE + meta on the right
+   -------------------------------------------------------------------------- */
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12mm;
+  padding-bottom: 6mm;
+  border-bottom: 2px solid var(--doc-accent);
+}
+
+.invoice-brand {
+  min-width: 0;
+}
+
+.invoice-logo {
+  display: block;
+  max-width: 46mm;
+  max-height: 20mm;
+  object-fit: contain;
+  margin-bottom: 4mm;
+}
+
+.invoice-business-name {
+  margin: 0 0 1mm;
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.invoice-business-meta {
+  margin: 0;
+  color: var(--doc-muted);
+  font-size: 9.5pt;
+  white-space: pre-line;
+}
+
+.invoice-title-block {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.invoice-title {
+  margin: 0 0 2mm;
+  font-size: 22pt;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.invoice-meta {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.5mm 4mm;
+  font-size: 9.5pt;
+}
+
+.invoice-meta dt {
+  color: var(--doc-muted);
+  text-align: right;
+}
+
+.invoice-meta dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   Bill-to
+   -------------------------------------------------------------------------- */
+
+.invoice-parties {
+  margin: 7mm 0 6mm;
+}
+
+.invoice-section-label {
+  margin: 0 0 1.5mm;
+  color: var(--doc-muted);
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.invoice-client-name {
+  margin: 0 0 0.5mm;
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.invoice-client-meta {
+  margin: 0;
+  color: var(--doc-muted);
+  font-size: 9.5pt;
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Line items
+   -------------------------------------------------------------------------- */
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+.invoice-table th {
+  padding: 2.5mm 2mm;
+  border-bottom: 1px solid var(--doc-accent);
+  color: var(--doc-ink);
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.invoice-table td {
+  padding: 2.5mm 2mm;
+  border-bottom: 1px solid var(--doc-rule);
+  vertical-align: top;
+}
+
+.invoice-table tbody tr:nth-child(even) td {
+  background: var(--doc-zebra);
+}
+
+.col-num {
+  width: 8mm;
+  color: var(--doc-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-qty,
+.col-rate,
+.col-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.col-qty {
+  width: 18mm;
+}
+
+.col-rate {
+  width: 26mm;
+}
+
+.col-amount {
+  width: 30mm;
+  font-weight: 600;
+}
+
+.invoice-item-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.invoice-empty-note {
+  padding: 8mm 2mm;
+  color: var(--doc-muted);
+  text-align: center;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   Totals
+   -------------------------------------------------------------------------- */
+
+.invoice-totals-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5mm;
+}
+
+.invoice-totals {
+  width: 78mm;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+.invoice-totals th {
+  padding: 1.6mm 2mm;
+  color: var(--doc-muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.invoice-totals td {
+  padding: 1.6mm 2mm;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.invoice-totals .row-grand th,
+.invoice-totals .row-grand td {
+  padding-top: 2.5mm;
+  border-top: 2px solid var(--doc-accent);
+  color: var(--doc-ink);
+  font-size: 12pt;
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   Notes + footer
+   -------------------------------------------------------------------------- */
+
+.invoice-notes {
+  margin-top: 9mm;
+  padding-top: 4mm;
+  border-top: 1px solid var(--doc-rule);
+}
+
+.invoice-notes p {
+  margin: 0;
+  color: var(--doc-muted);
+  font-size: 9.5pt;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.invoice-footer {
+  margin-top: 8mm;
+  color: var(--doc-muted);
+  font-size: 8.5pt;
+  text-align: center;
+}
+
+/* ==========================================================================
+   PRINT
+   ========================================================================== */
+
+@page {
+  size: A4;
+  /* Margins live in .invoice-sheet padding instead, so that print and
+     printToPDF (which we call with marginType:'none') produce identical output. */
+  margin: 0;
+}
+
+@media print {
+  /* Chrome removes backgrounds by default; we pass printBackground:true from
+     main, and this covers the plain Ctrl+P path too. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Step 1: physically remove the app chrome so it contributes no layout —
+     this is what prevents stray blank pages. */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Step 2: unpin the app's scroll container so a long invoice can paginate
+     instead of being clipped to the window height. */
+  .app-scroll {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Step 3: belt-and-braces — anything not inside the print root is hidden even
+     if it was never marked .no-print. */
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-root,
+  .print-root * {
+    visibility: visible !important;
+  }
+
+  .print-root {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: var(--doc-page-width) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .invoice-sheet {
+    width: var(--doc-page-width) !important;
+    /* Not 297mm: forcing full height on the last page can spill a blank one. */
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Repeat the column headers when a long invoice spills onto page 2. */
+  .invoice-table thead {
+    display: table-header-group;
+  }
+
+  .invoice-table tr,
+  .invoice-totals,
+  .invoice-notes {
+    break-inside: avoid;
+  }
+}
